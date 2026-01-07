@@ -3,453 +3,496 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kết Quả Khảo Sát StudyWithMe</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
+    <title>Trắc nghiệm Tin học 19 Câu - Dạng Đúng/Sai</title>
     <style>
-        body {
-            background-image: linear-gradient(to bottom right, #eff6ff, #ffffff, #faf5ff);
+        :root {
+            --primary-color: #0d6efd; /* Màu xanh chủ đạo */
+            --success-color: #198754; /* Màu xanh lá (Đúng) */
+            --error-color: #dc3545;   /* Màu đỏ (Sai) */
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
         }
-        .transition-max-height {
-            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: #212529;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #dee2e6;
+        }
+
+        .question-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #000;
+        }
+
+        .option-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            background-color: #fff;
+        }
+
+        .option-row:last-child {
+            border-bottom: none;
+        }
+
+        .option-text {
+            flex: 1;
+            padding-right: 15px;
+            font-size: 1rem;
+        }
+
+        .option-controls {
+            display: flex;
+            gap: 15px;
+            min-width: 160px;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        /* Nút bấm */
+        .btn-submit, .btn-reset {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+
+        .btn-submit { background-color: var(--primary-color); }
+        .btn-submit:hover { background-color: #0b5ed7; }
+
+        .btn-reset { background-color: #6c757d; display: none; margin-top: 10px; }
+        .btn-reset:hover { background-color: #5c636a; }
+
+        /* Kết quả */
+        .result-summary {
+            background: #e7f1ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            border: 2px solid var(--primary-color);
+        }
+
+        /* Style khi hiện đáp án */
+        .correct-choice { background-color: #d1e7dd !important; }
+        .incorrect-choice { background-color: #f8d7da !important; }
+
+        .feedback-icon {
+            font-weight: bold;
+            margin-left: 5px;
+            font-size: 1.2rem;
+        }
+        .text-success { color: var(--success-color); }
+        .text-danger { color: var(--error-color); }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .option-controls {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 5px;
+                min-width: 80px;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen text-gray-800 font-sans">
+<body>
 
-    <header class="bg-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-6">
-            <h1 class="text-3xl font-bold text-gray-800">StudyWithMe</h1>
-            <p class="text-gray-600 mt-2">Báo cáo phân tích dữ liệu khảo sát</p>
-        </div>
+<div class="container">
+    <header>
+        <h1>Bài Tập Trắc Nghiệm HTML/CSS</h1>
+        <p>19 Câu hỏi - Chọn Đúng/Sai theo từng ý</p>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 py-8">
-        
-        <div class="flex justify-center mb-8 space-x-4">
-            <button onclick="switchTab('before')" id="btn-before" class="px-6 py-3 rounded-full font-semibold transition-all shadow-md bg-white text-gray-600 hover:bg-gray-50 border border-gray-200">
-                📋 Trước Khảo Sát (100)
-            </button>
-            <button onclick="switchTab('after')" id="btn-after" class="px-6 py-3 rounded-full font-semibold transition-all shadow-md bg-white text-gray-600 hover:bg-gray-50 border border-gray-200">
-                ✅ Sau Khảo Sát (100)
-            </button>
+    <div id="result-area" class="result-summary">
+        <h2>KẾT QUẢ</h2>
+        <div id="score-text" style="font-size: 1.5rem; font-weight: bold;"></div>
+        <p id="score-percent"></p>
+    </div>
+
+    <div id="quiz-container">
         </div>
 
-        <div id="survey-container" class="space-y-6">
-            </div>
+    <button class="btn-submit" id="submit-btn" onclick="submitQuiz()">Nộp Bài</button>
+    <button class="btn-reset" id="reset-btn" onclick="location.reload()">Làm Lại (Trộn đề)</button>
+</div>
 
-        <div class="mt-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl shadow-xl p-8 text-white">
-            <h2 class="text-2xl font-bold mb-4">Tổng kết dữ liệu</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6">
-                    <p id="total-questions" class="text-3xl font-bold">0</p>
-                    <p class="text-sm mt-2">Câu hỏi khảo sát</p>
-                </div>
-                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6">
-                    <p class="text-3xl font-bold">100/100</p>
-                    <p class="text-sm mt-2">Mẫu khảo sát (Trước/Sau)</p>
-                </div>
-                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-6">
-                    <p class="text-3xl font-bold">100%</p>
-                    <p class="text-sm mt-2">Tỷ lệ hoàn thành</p>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <footer class="bg-gray-800 text-white mt-16">
-        <div class="max-w-7xl mx-auto px-4 py-8">
-            <div class="text-center">
-                <h3 class="text-xl font-semibold mb-2">StudyWithMe</h3>
-                <p class="text-gray-400">Nền tảng học tập thông minh cho học sinh Việt Nam</p>
-                <p class="text-gray-500 text-sm mt-4">© 2025 StudyWithMe. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // --- 1. CONFIGURATION ---
-        const colors = {
-            blue: "#4A90E2",
-            red: "#E94B3C",
-            orange: "#F5A623",
-            green: "#7ED321"
-        };
-        const colorArray = [colors.blue, colors.red, colors.orange, colors.green];
-
-        // --- 2. DATA ---
-        const surveyData = [
-            // --- PHẦN 1: TRƯỚC KHẢO SÁT (103 phiếu) ---
-            {
-                id: 'b1', group: 'before',
-                question: "Bạn đánh giá mức độ khó khăn khi tìm kiếm tài liệu học tập phù hợp trực tuyến như thế nào?",
-                data: [27, 33, 31, 9],
-                labels: [
-                    "Rất khó - Thường xuyên không biết tìm ở đâu hoặc tài liệu không phù hợp",
-                    "Khó - Thỉnh thoảng mất nhiều thời gian mới tìm được tài liệu phù hợp",
-                    "Bình thường - Đôi khi gặp khó khăn nhưng vẫn tìm được",
-                    "Dễ dàng - Hiếm khi gặp khó khăn, biết rõ nguồn tài liệu tin cậy"
-                ]
-            },
-            {
-                id: 'b2', group: 'before',
-                question: "Bạn có cảm thấy quá tải thông tin (có quá nhiều nguồn, không biết chọn cái nào) khi học trực tuyến không?",
-                data: [37, 36, 24, 3],
-                labels: [
-                    "Luôn luôn - Mỗi lần học online đều cảm thấy bối rối vì quá nhiều thông tin",
-                    "Thường xuyên - Thường cảm thấy lúng túng khi có nhiều lựa chọn",
-                    "Thỉnh thoảng - Đôi khi cảm thấy khó quyết định",
-                    "Không bao giờ - Tôi tự tin lựa chọn nguồn thông tin phù hợp"
-                ]
-            },
-            {
-                id: 'b3', group: 'before',
-                question: "Bạn có định hướng rõ ràng về nghề nghiệp phù hợp với bản thân không?",
-                data: [20, 37, 27, 16],
-                labels: [
-                    "Rất rõ ràng - Tôi biết rõ ngành nghề muốn theo đuổi và lộ trình cụ thể",
-                    "Khá rõ ràng - Đã có vài lựa chọn nghề nghiệp nhất định",
-                    "Chưa rõ lắm - Vẫn còn nhiều băn khoăn về hướng đi",
-                    "Hoàn toàn mơ hồ - Không biết mình phù hợp với nghề gì"
-                ]
-            },
-            {
-                id: 'b4', group: 'before',
-                question: "Bạn có biết và áp dụng các phương pháp học tập khoa học (như Pomodoro, Active Recall, Spaced Repetition...) không?",
-                data: [22, 27, 30, 21],
-                labels: [
-                    "Biết và áp dụng thường xuyên - Các phương pháp này đã trở thành thói quen",
-                    "Biết nhưng chưa áp dụng - Chỉ biết lý thuyết, chưa biết cách thực hành",
-                    "Nghe qua nhưng không rõ - Biết tên nhưng không hiểu cách hoạt động",
-                    "Không biết - Chưa từng nghe về các phương pháp này"
-                ]
-            },
-            {
-                id: 'b5', group: 'before',
-                question: "Bạn đánh giá khả năng lập kế hoạch học tập hiệu quả cho bản thân như thế nào?",
-                data: [12, 42, 28, 18], // Đã sửa lỗi thiếu dấu phẩy ở đây
-                labels: [
-                    "Rất tự tin - Có kế hoạch rõ ràng và thực hiện tốt",
-                    "Khá tự tin - Có kế hoạch nhưng đôi khi chưa thực hiện được",
-                    "Chưa tự tin - Thỉnh thoảng có kế hoạch nhưng khó duy trì",
-                    "Không biết lập - Chưa bao giờ lập được kế hoạch học tập cụ thể"
-                ]
-            },
-            {
-                id: 'b6', group: 'before',
-                question: "Khi gặp khó khăn trong học tập, bạn thường làm gì?",
-                data: [34, 23, 29, 14],
-                labels: [
-                    "Tự tìm cách giải quyết thông qua nhiều nguồn khác nhau",
-                    "Hỏi thầy cô hoặc bạn bè",
-                    "Tìm kiếm trên Google/YouTube nhưng thường không hiệu quả",
-                    "Bỏ qua hoặc bỏ cuộc vì không biết tìm giúp đỡ ở đâu"
-                ]
-            },
-            {
-                id: 'b7', group: 'before',
-                question: "Bạn có mong muốn được hỗ trợ về định hướng nghề nghiệp và lộ trình phát triển bản thân không?",
-                data: [29, 34, 26, 11],
-                labels: [
-                    "Rất cần - Đây là vấn đề tôi đang rất băn khoăn",
-                    "Có cần - Muốn có thông tin để tham khảo thêm",
-                    "Không chắc - Chưa nghĩ nhiều về vấn đề này",
-                    "Không cần - Tôi đã có định hướng rõ ràng rồi"
-                ]
-            },
-            {
-                id: 'b8', group: 'before',
-                question: "Bạn có cảm thấy căng thẳng, mất động lực hoặc cô đơn trong quá trình học tập không?",
-                data: [39, 42, 10, 9],
-                labels: [
-                    "Thường xuyên - Hay cảm thấy áp lực và cô đơn",
-                    "Thỉnh thoảng - Đôi khi cảm thấy mệt mỏi và thiếu động lực",
-                    "Hiếm khi - Chỉ khi gặp áp lực thi cử lớn",
-                    "Không bao giờ - Luôn tự tin và có động lực học tập"
-                ]
-            },
-            {
-                id: 'b9', group: 'before',
-                question: "Bạn có muốn tham gia vào một cộng đồng học tập để trao đổi, hỗ trợ lẫn nhau không?",
-                data: [39, 34, 19, 8],
-                labels: [
-                    "Rất muốn - Tôi cần cộng đồng để chia sẻ và học hỏi",
-                    "Có muốn - Nghe có vẻ thú vị và hữu ích",
-                    "Chưa chắc - Cần xem xét thêm",
-                    "Không muốn - Tôi thích học một mình"
-                ]
-            },
-            {
-                id: 'b10', group: 'before',
-                question: "Nếu có một website tích hợp: tài liệu học tập, định hướng nghề nghiệp, phương pháp học, cộng đồng hỗ trợ, bạn có quan tâm sử dụng không?",
-                data: [50, 32, 14, 4], 
-                labels: [
-                    "Rất quan tâm - Đây chính xác là thứ tôi cần",
-                    "Có quan tâm - Nghe có vẻ hữu ích, muốn thử",
-                    "Không chắc - Cần biết thêm thông tin chi tiết",
-                    "Không quan tâm - Tôi không cần website như vậy"
-                ]
-            },
-
-            // --- PHẦN 2: SAU KHẢO SÁT (10 Câu mới từ ảnh - Tổng 100 phiếu) ---
-            {
-                id: 'a1', group: 'after',
-                question: "Sau khi sử dụng StudyWithMe, việc tìm kiếm tài liệu học tập của bạn có thay đổi gì không?",
-                data: [32, 41, 24, 3], // Tổng 100
-                labels: [
-                    "Dễ dàng hơn nhiều - Giờ tôi tìm được tài liệu phù hợp nhanh chóng", 
-                    "Dễ hơn - Đã giảm bớt khó khăn so với trước", 
-                    "Không thay đổi nhiều - Vẫn gặp khó khăn như trước", 
-                    "Vẫn rất khó - Chưa cải thiện được gì"
-                ]
-            },
-            {
-                id: 'a2', group: 'after',
-                question: "Bạn có còn cảm thấy quá tải thông tin khi học trực tuyến sau khi sử dụng StudyWithMe không?",
-                data: [26, 46, 21, 7], // Tổng 100
-                labels: [
-                    "Không còn - Tôi đã có hệ thống rõ ràng dễ học", 
-                    "Giảm nhiều - Ít cảm thấy quá tải hơn trước", 
-                    "Vẫn như cũ - Không có sự khác biệt", 
-                    "Vẫn quá tải - Chưa giải quyết được vấn đề"
-                ]
-            },
-            {
-                id: 'a3', group: 'after',
-                question: "Sau khi sử dụng website, bạn có định hướng nghề nghiệp rõ ràng hơn không?",
-                data: [39, 39, 22, 0], // Tổng 100
-                labels: [
-                    "Rất rõ ràng - Tôi đã biết chính xác nghề nghiệp phù hợp và lộ trình", 
-                    "Rõ ràng hơn - Đã thu hẹp được phạm vi lựa chọn", 
-                    "Có cải thiện chút ít - Vẫn còn băn khoăn", 
-                    "Không thay đổi - Vẫn mơ hồ như trước"
-                ]
-            },
-            {
-                id: 'a4', group: 'after',
-                question: "Bạn có áp dụng các phương pháp học tập được giới thiệu trên StudyWithMe không?",
-                data: [34, 50, 14, 2], // Tổng 100
-                labels: [
-                    "Thường xuyên áp dụng - Các phương pháp rất hiệu quả với tôi", 
-                    "Thỉnh thoảng áp dụng - Đang luyện tập để thành thạo", 
-                    "Hiếm khi áp dụng - Biết nhưng chưa thực hành nhiều", 
-                    "Không áp dụng - Chưa phù hợp hoặc chưa hiểu rõ"
-                ]
-            },
-            {
-                id: 'a5', group: 'after',
-                question: "Các khóa học lớp 12 (8 môn) trên StudyWithMe có đáp ứng nhu cầu ôn thi của bạn không?",
-                data: [34, 45, 19, 2], // Tổng 100
-                labels: [
-                    "Rất đáp ứng - Nội dung chất lượng, đầy đủ và dễ hiểu", 
-                    "Khá đáp ứng - Hữu ích nhưng cần bổ sung thêm", 
-                    "Đáp ứng ở mức trung bình - Có thể dùng nhưng chưa toàn diện", 
-                    "Chưa đáp ứng - Nội dung chưa phù hợp với tôi"
-                ]
-            },
-            {
-                id: 'a6', group: 'after',
-                question: "Bạn có cảm thấy được truyền cảm hứng từ phần 'Người Thắp Đèn' (câu chuyện của người đi trước) không?",
-                data: [31, 43, 20, 6], // Tổng 100
-                labels: [
-                    "Rất truyền cảm hứng - Giúp tôi có thêm động lực và niềm tin", 
-                    "Có truyền cảm hứng - Cảm thấy thú vị và bổ ích", 
-                    "Bình thường - Không có cảm giác đặc biệt", 
-                    "Không truyền cảm hứng - Chưa tạo được ấn tượng"
-                ]
-            },
-            {
-                id: 'a7', group: 'after',
-                question: "Bạn đánh giá các phương pháp học tập (Pomodoro Timer, Active Recall, Flashcard...) trên StudyWithMe như thế nào?",
-                data: [35, 44, 13, 8], // Tổng 100
-                labels: [
-                    "Rất hữu ích - Đã giúp tôi học hiệu quả hơn nhiều", 
-                    "Khá hữu ích - Cần thực hành thêm để thành thạo", 
-                    "Ít hữu ích - Chưa thấy hiệu quả rõ rệt", 
-                    "Không hữu ích - Không phù hợp với tôi"
-                ]
-            },
-            {
-                id: 'a8', group: 'after',
-                question: "Sau khi sử dụng StudyWithMe, động lực học tập của bạn có thay đổi gì không?",
-                data: [34, 43, 21, 2], // Tổng 100
-                labels: [
-                    "Tăng rất nhiều - Tôi cảm thấy hứng thú và tự tin hơn khi học", 
-                    "Tăng lên - Có động lực hơn trước", 
-                    "Không thay đổi - Vẫn như cũ", 
-                    "Giảm xuống - Ít động lực hơn hoặc thất vọng"
-                ]
-            },
-            {
-                id: 'a9', group: 'after',
-                question: "Bạn có muốn tham gia cộng động học tập (Discord, Diễn đàn) của StudyWithMe để trao đổi và hỗ trợ lẫn nhau không?",
-                data: [42, 37, 18, 3], // Tổng 100
-                labels: [
-                    "Chắc chắn muốn - Tôi rất cần cộng đồng để học tập tốt hơn",
-                    "Có thể sẽ tham gia - Quan tâm và muốn thử",
-                    "Chưa chắc - Cần suy nghĩ thêm",
-                    "Không muốn - Tôi vẫn thích học một mình"
-                ]
-            },
-            {
-                id: 'a10', group: 'after',
-                question: "Bạn có sẵn sàng giới thiệu StudyWithMe cho bạn bè và người thân không?",
-                data: [46, 33, 18, 3], // Tổng 100
-                labels: [
-                    "Chắc chắn sẽ giới thiệu - Đây là website rất hữu ích",
-                    "Có thể sẽ giới thiệu - Nếu bạn bè có nhu cầu",
-                    "Chưa chắc - Cần sử dụng thêm mới quyết định",
-                    "Không giới thiệu - Website chưa phù hợp hoặc chưa đáp ứng mong đợi"
-                ]
-            }
-        ];
-
-        let chartsInstance = {};
-        let currentTab = 'before';
-
-        // --- 3. FUNCTIONS ---
-
-        // Khởi tạo ứng dụng
-        document.addEventListener('DOMContentLoaded', () => {
-            renderList();
-            updateSummary();
-            switchTab('before'); 
-        });
-
-        function switchTab(tabName) {
-            currentTab = tabName;
-            
-            const btnBefore = document.getElementById('btn-before');
-            const btnAfter = document.getElementById('btn-after');
-            
-            const activeClass = "bg-gradient-to-r from-blue-500 to-purple-600 text-white border-transparent transform scale-105";
-            const inactiveClass = "bg-white text-gray-600 hover:bg-gray-50 border-gray-200";
-
-            btnBefore.className = `px-6 py-3 rounded-full font-semibold transition-all shadow-md border ${tabName === 'before' ? activeClass : inactiveClass}`;
-            btnAfter.className = `px-6 py-3 rounded-full font-semibold transition-all shadow-md border ${tabName === 'after' ? activeClass : inactiveClass}`;
-
-            renderList();
+<script>
+    // Dữ liệu 19 câu hỏi nhập chính xác từ ảnh
+    // isTrue dựa trên bảng ĐÁP ÁN ở ảnh cuối cùng (1.B,D -> B=True, D=True, còn lại False)
+    const rawData = [
+        {
+            id: 1,
+            text: "Mỗi tệp HTML bao gồm nhiều phần tử HTML, các phần tử HTML có thể lồng nhau. Xét các nhận định sau:",
+            options: [
+                { text: "Phần tử meta> nằm trong phần tử body> và được dùng để mô tả các thông tin bổ sung của trang web như cách mã hoá Unicode, từ khoá dùng để tìm kiếm trang, tên tác giả trang web.", isTrue: false }, // Đáp án: B, D => A False
+                { text: "Trong sơ đồ hình cây HTML, phần tử html> là phần tử gốc (root).", isTrue: true }, // B True
+                { text: "Nhóm các thẻ định dạng văn bản thường dùng là các thẻ tiêu đề theo thứ tự tăng cấp dần là h1>, h2>, h3>, h4>, h5>, h6>.", isTrue: false }, // C False (h1 lớn nhất, giảm dần)
+                { text: "Phần tử title> nằm trong phần tử head> và được dùng để mô tả tên của trang web.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 2,
+            text: "Siêu văn bản là loại văn bản mà nội dung của nó không chỉ chứa văn bản mà còn có thể chứa nhiều dạng dữ liệu khác như âm thanh, hình ảnh,... và đặc biệt là chứa các siêu liên kết tới siêu văn bản khác.",
+            options: [
+                { text: "Các tệp có phần mở rộng. txt đều là các siêu văn bản.", isTrue: false }, // Đáp án: C, D
+                { text: "Trong HTML, người ta sử dụng thẻ <href> để tạo siêu liên kết.", isTrue: false }, // Thẻ <a>
+                { text: "Có hai loại đường dẫn chính là đường dẫn tuyệt đối và đường dẫn tương đối.", isTrue: true }, // C True
+                { text: "Đường dẫn tương đối không yêu cầu giao thức hay tên miền mà chỉ cần tên đường dẫn.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 3,
+            text: "Việc chèn ảnh vào trang web là một kỹ năng cơ bản nhưng không kém phần quan trọng trong thiết kế web.",
+            options: [
+                { text: "Để chèn ảnh vào trang web, ta chỉ có thể sử dụng định dạng ảnh PNG và JPEG.", isTrue: false }, // Đáp án: B, D
+                { text: "Thuộc tính src trong thẻ <img> dùng để chỉ đường dẫn đến tệp ảnh.", isTrue: true }, // B True
+                { text: "Thuộc tính alt trong thẻ img> chỉ dùng để hiển thị văn bản thay thế khi hình ảnh không tải được.", isTrue: false }, // C False (Theo key)
+                { text: "Thuộc tính class dùng để gán một hoặc nhiều class cho một phần tử HTML, giúp chúng ta áp dụng các kiểu CSS cho phần tử đó.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 4,
+            text: "Chèn hình ảnh và video không chỉ giúp trang web của bạn đẹp mắt hơn mà còn giúp người dùng dễ dàng hiểu nội dung hơn.",
+            options: [
+                { text: "Để chèn âm thanh và video vào trang web, ta chỉ sử dụng thẻ video> và audio>.", isTrue: true }, // Đáp án: A, B
+                { text: "Định dạng tệp video phổ biến nhất là mp4 và webm, trong đó mp4 được hỗ trợ bởi hầu hết các trình duyệt.", isTrue: true }, // B True
+                { text: "Các thuộc tính width và height chỉ áp dụng cho thẻ video>.", isTrue: false },
+                { text: "Thuộc tính poster sử dụng được cho thẻ video> và <audio.", isTrue: false }
+            ]
+        },
+        {
+            id: 5,
+            text: "HTML là ngôn ngữ nền tảng được sử dụng trong thiết kế và xây dựng các trang web. HTML cho phép người thiết kế mô tả cấu trúc nội dung như tiêu đề, đoạn văn, hình ảnh, liên kết. HTML hoạt động cùng với trình duyệt web để hiển thị nội dung cho người dùng. Xét các nhận định sau:",
+            options: [
+                { text: "HTML là ngôn ngữ đánh dấu siêu văn bản.", isTrue: true }, // Đáp án: A, B, D
+                { text: "HTML dùng để mô tả cấu trúc của trang web.", isTrue: true }, // B True
+                { text: "HTML là ngôn ngữ lập trình giống Java.", isTrue: false }, // C False
+                { text: "HTML có thể tạo liên kết giữa các trang web.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 6,
+            text: "Một tệp HTML thường có cấu trúc rõ ràng gồm nhiều phần khác nhau. Cấu trúc này giúp trình duyệt hiểu cách tổ chức và hiển thị nội dung. Hai phần chính quan trọng là phần đầu và phần thân trang. Xét các nhận định sau:",
+            options: [
+                { text: "Thẻ html> bao toàn bộ nội dung trang web.", isTrue: true }, // Đáp án: A, C, D
+                { text: "Thẻ head> chứa nội dung hiển thị trực tiếp.", isTrue: false }, // B False
+                { text: "Thẻ body> chứa nội dung người dùng nhìn thấy.", isTrue: true }, // C True
+                { text: "Thẻ title> nằm trong phần head>.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 7,
+            text: "HTML sử dụng các thẻ để đánh dấu và mô tả từng thành phần nội dung. Mỗi thẻ cho trình duyệt biết cách xử lý phần thông tin chứa trong nó. Phần lớn thẻ HTML được viết theo cặp thẻ mở và thẻ đóng. Xét các nhận định sau:",
+            options: [
+                { text: "Thẻ HTML được đặt trong cặp dấu < >.", isTrue: true }, // Đáp án: A, B, D
+                { text: "Hầu hết thẻ HTML có thẻ mở và thẻ đóng.", isTrue: true }, // B True
+                { text: "Mọi thẻ HTML đều bắt buộc có thẻ đóng.", isTrue: false }, // C False
+                { text: "Thẻ đóng có thêm dấu / phía trước tên thẻ.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 8,
+            text: "HTML cho phép đưa văn bản vào trang web theo nhiều cách khác nhau. Tuy nhiên, trình duyệt không hiển thị văn bản đúng như cách gõ trong mã nguồn. Người thiết kế cần dùng thẻ phù hợp để định dạng văn bản. Xét các nhận định sau:",
+            options: [
+                { text: "Thẻ p> dùng để tạo đoạn văn.", isTrue: true }, // Đáp án: A, C
+                { text: "Trình duyệt tự động giữ nguyên mọi khoảng trắng.", isTrue: false }, // B False
+                { text: "Muốn xuống dòng phải dùng thẻ HTML thích hợp.", isTrue: true }, // C True
+                { text: "HTML không hỗ trợ hiển thị văn bản.", isTrue: false } // D False
+            ]
+        },
+        {
+            id: 9,
+            text: "Tiêu đề giúp người đọc nhanh chóng nắm bắt nội dung chính của trang web. HTML cung cấp nhiều mức tiêu đề với kích thước khác nhau. Việc sử dụng đúng tiêu đề giúp trang web dễ đọc và khoa học hơn. Xét các nhận định sau:",
+            options: [
+                { text: "HTML có các thẻ tiêu đề từ h1> đến h6>.", isTrue: true }, // Đáp án: A, B, D
+                { text: "h1> là tiêu đề lớn nhất.", isTrue: true }, // B True
+                { text: "Các thẻ tiêu đề chỉ dùng để trang trí.", isTrue: false }, // C False
+                { text: "Tiêu đề giúp tổ chức nội dung trang web tốt hơn.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 10,
+            text: "Ngoài nội dung, HTML còn cho phép định dạng chữ để làm nổi bật thông tin. Một số thẻ cơ bản giúp in đậm, in nghiêng hoặc gạch chân văn bản. Các thẻ này thường được sử dụng trong đoạn văn. Xét các nhận định sau:",
+            options: [
+                { text: "Thẻ b> dùng để in đậm chữ.", isTrue: true }, // Đáp án: A, B, D
+                { text: "Thẻ i> dùng để in nghiêng chữ.", isTrue: true }, // B True
+                { text: "Không thể kết hợp nhiều thẻ định dạng.", isTrue: false }, // C False
+                { text: "HTML cho phép định dạng kiểu chữ.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 11,
+            text: "Liên kết giúp người dùng di chuyển giữa các trang hoặc tài nguyên khác nhau. HTML hỗ trợ tạo liên kết thông qua một thẻ chuyên dụng. Liên kết có thể trỏ đến trang web khác hoặc tệp trong cùng máy. Xét các nhận định sau:",
+            options: [
+                { text: "Thẻ a> dùng để tạo liên kết.", isTrue: true }, // Đáp án: A, B, D
+                { text: "href xác định địa chỉ liên kết.", isTrue: true }, // B True
+                { text: "Liên kết chỉ dùng cho Internet.", isTrue: false }, // C False
+                { text: "Có thể liên kết đến tệp HTML khác.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 12,
+            text: "Hình ảnh giúp trang web sinh động và trực quan hơn. HTML cho phép chèn hình ảnh từ nhiều nguồn khác nhau. Việc chèn hình ảnh sử dụng một thẻ đặc biệt. Xét các nhận định sau:",
+            options: [
+                { text: "Thẻ img> dùng để chèn hình ảnh.", isTrue: true }, // Đáp án: A, B, C
+                { text: "Thuộc tính src chỉ đường dẫn hình ảnh.", isTrue: true }, // B True
+                { text: "Thẻ img> là thẻ đơn.", isTrue: true }, // C True
+                { text: "Không thể hiển thị hình ảnh từ máy tính.", isTrue: false } // D False
+            ]
+        },
+        {
+            id: 13,
+            text: "Danh sách được dùng để liệt kê thông tin một cách rõ ràng. HTML hỗ trợ nhiều loại danh sách khác nhau. Mỗi mục trong danh sách đều có thể riêng. Xét các nhận định sau:",
+            options: [
+                { text: "ul> tạo danh sách không thứ tự.", isTrue: true }, // Đáp án: A, B, C
+                { text: "ol> tạo danh sách có thứ tự.", isTrue: true }, // B True
+                { text: "li> dùng cho từng mục.", isTrue: true }, // C True
+                { text: "Danh sách không thể lồng nhau.", isTrue: false } // D False
+            ]
+        },
+        {
+            id: 14,
+            text: "[TF4][VDC] Vai trò của CSS:",
+            options: [
+                { text: "CSS chỉ đơn thuần là một ngôn ngữ để làm đẹp cho trang web, không có tác động đến chức năng của trang.", isTrue: false }, // Đáp án: B (Chỉ B đúng)
+                { text: "CSS có thể giúp cải thiện hiệu suất của một trang web.", isTrue: true }, // B True
+                { text: "CSS không thể sử dụng để tạo các hiệu ứng động trên trang web.", isTrue: false },
+                { text: "CSS chỉ làm việc với các phần tử HTML, không thể tác động đến các thành phần khác trên trang web.", isTrue: false }
+            ]
+        },
+        {
+            id: 15,
+            text: "CSS đóng vai trò quan trọng trong việc tối ưu hóa hiệu suất, bảo trì và mở rộng các dự án web.",
+            options: [
+                { text: "CSS giúp tách biệt nội dung và giao diện của trang web.", isTrue: true }, // Đáp án: A, B, D
+                { text: "CSS không thể thay thế hoàn toàn JavaScript trong việc tạo các tương tác trên trang web.", isTrue: true }, // B True (Logic đúng)
+                { text: "CSS Preprocessor (như Sass, Less) giúp viết CSS hiệu quả hơn nhưng không có thêm tính năng so với CSS thuần túy.", isTrue: false },
+                { text: "CSS có thể giảm thiểu thời gian tải trang, tối ưu hóa hiển thị trên các thiết bị khác nhau.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 16,
+            text: "CSS (Cascading Style Sheets) được dùng để mô tả cách hiển thị của các phần tử HTML trên trang web. Việc sử dụng CSS giúp tách riêng phần nội dung và phần trình bày, làm cho mã nguồn rõ ràng và dễ bảo trì. CSS có thể được áp dụng theo nhiều cách khác nhau.",
+            options: [
+                { text: "CSS dùng để định dạng giao diện cho trang web.", isTrue: true }, // Đáp án: A, C
+                { text: "CSS là ngôn ngữ dùng để xây dựng cấu trúc nội dung web.", isTrue: false }, // HTML mới xây trúc
+                { text: "CSS giúp thay đổi màu sắc, cỡ chữ của văn bản.", isTrue: true }, // C True
+                { text: "CSS hoạt động độc lập hoàn toàn với HTML.", isTrue: false }
+            ]
+        },
+        {
+            id: 17,
+            text: "Trong CSS, bộ chọn (selector) dùng để xác định phần tử HTML sẽ được định dạng. Sau khi xác định bộ chọn, ta khai báo các thuộc tính và giá trị thích hợp. Cách lựa chọn đúng selector rất quan trọng trong thiết kế giao diện.",
+            options: [
+                { text: "Bộ chọn giúp xác định đối tượng được áp dụng CSS.", isTrue: true }, // Đáp án: A, C, D
+                { text: "Bộ chọn luôn phải là tên thẻ HTML.", isTrue: false }, // Sai (có class, id)
+                { text: "Cặp thuộc tính và giá trị được viết dưới dạng thuộc_tính: giá_trị.", isTrue: true }, // C True
+                { text: "Mỗi thuộc tính CSS phải kết thúc bằng dấu chấm phẩy ;", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 18,
+            text: "CSS cho phép định dạng văn bản nhằm tăng tính thẩm mỹ và khả năng đọc. Các thuộc tính CSS giúp thay đổi màu sắc, cỡ chữ và kiểu chữ của văn bản. Những thuộc tính này thường được sử dụng rất phổ biến.",
+            options: [
+                { text: "Thuộc tính color dùng để đổi màu chữ.", isTrue: true }, // Đáp án: A, B, D
+                { text: "Thuộc tính font-size dùng để thay đổi cỡ chữ.", isTrue: true }, // B True
+                { text: "Thuộc tính background-color dùng để đổi màu chữ.", isTrue: false }, // Sai (đổi màu nền)
+                { text: "CSS cho phép thay đổi kiểu chữ của văn bản.", isTrue: true } // D True
+            ]
+        },
+        {
+            id: 19,
+            text: "CSS còn được sử dụng để định dạng bố cục và nền của trang web. Nhờ CSS, giao diện trang web trở nên trực quan và sinh động hơn. Việc sử dụng đúng thuộc tính giúp bố cục rõ ràng và dễ nhìn.",
+            options: [
+                { text: "background-color dùng để thiết lập màu nền cho phần tử.", isTrue: true }, // Đáp án: A, C
+                { text: "CSS không thể áp dụng cho toàn bộ trang web.", isTrue: false }, // B False
+                { text: "Có thể áp dụng CSS cho nhiều phần tử cùng lúc.", isTrue: true }, // C True (Bảng đáp án ghi 19.A, C)
+                { text: "CSS chỉ dùng cho văn bản, không dùng cho bố cục.", isTrue: false } // D False
+            ]
         }
+    ];
 
-        function renderList() {
-            const container = document.getElementById('survey-container');
-            container.innerHTML = ''; 
+    // Hàm trộn mảng
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
 
-            const filteredData = surveyData.filter(item => item.group === currentTab);
+    // Render Quiz
+    function renderQuiz() {
+        const quizContainer = document.getElementById('quiz-container');
+        quizContainer.innerHTML = '';
+        
+        // Trộn thứ tự câu hỏi lớn
+        shuffleArray(rawData);
 
-            filteredData.forEach(item => {
-                // Tính tổng số phiếu từ data
-                const totalVotes = item.data.reduce((a, b) => a + b, 0);
+        rawData.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.classList.add('question-card');
+            
+            // Trộn thứ tự các options A,B,C,D
+            let options = [...q.options];
+            shuffleArray(options);
 
-                const itemHTML = `
-                    <div class="bg-white rounded-xl shadow-lg overflow-hidden transition-all hover:shadow-xl border border-gray-100">
-                        <button onclick="toggleSection('${item.id}')" class="w-full p-6 text-left flex items-start justify-between hover:bg-gray-50 transition-colors focus:outline-none">
-                            <div class="flex-1">
-                                <h2 class="text-lg font-semibold text-gray-800 pr-4">${item.question}</h2>
-                                <p class="text-sm text-gray-500 mt-2">${totalVotes} câu trả lời</p>
-                            </div>
-                            <div class="flex-shrink-0 ml-4">
-                                <svg id="chevron-${item.id}" class="w-6 h-6 text-gray-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </div>
-                        </button>
-                        
-                        <div id="content-${item.id}" class="hidden px-6 pb-6 bg-white">
-                            <div class="flex flex-col lg:flex-row items-center gap-8 mt-4">
-                                <div class="w-full lg:w-1/2 h-[300px] relative flex justify-center">
-                                    <canvas id="canvas-${item.id}"></canvas>
-                                </div>
-                                
-                                <div class="w-full lg:w-1/2 space-y-3">
-                                    ${item.labels.map((label, index) => `
-                                        <div class="flex items-start gap-3">
-                                            <div class="w-4 h-4 rounded-full flex-shrink-0 mt-1" style="background-color: ${colorArray[index]}"></div>
-                                            <div>
-                                                <span class="text-sm font-medium text-gray-700 block">${label}</span>
-                                                <span class="text-xs text-gray-500">${item.data[index]} phiếu (${Math.round(item.data[index]/totalVotes*100)}%)</span>
-                                            </div>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            </div>
+            let optionsHtml = '';
+            options.forEach((opt, optIndex) => {
+                const uniqueName = `q${index}_opt${optIndex}`;
+                optionsHtml += `
+                    <div class="option-row" data-correct="${opt.isTrue}">
+                        <div class="option-text">
+                            <strong>${String.fromCharCode(65 + optIndex)}.</strong> ${opt.text}
+                        </div>
+                        <div class="option-controls">
+                            <label><input type="radio" name="${uniqueName}" value="true"> Đúng</label>
+                            <label><input type="radio" name="${uniqueName}" value="false"> Sai</label>
+                            <span class="feedback-icon"></span>
                         </div>
                     </div>
                 `;
-                container.innerHTML += itemHTML;
             });
+
+            card.innerHTML = `
+                <div class="question-title">Câu ${index + 1}: ${q.text}</div>
+                <div>${optionsHtml}</div>
+            `;
+            quizContainer.appendChild(card);
+        });
+    }
+
+    // Xử lý nộp bài
+    function submitQuiz() {
+        const rows = document.querySelectorAll('.option-row');
+        let correctCount = 0;
+        let totalItems = 0;
+        let allAnswered = true;
+
+        // Check nếu chưa chọn hết (tùy chọn)
+        /*
+        rows.forEach(row => {
+            const radioTrue = row.querySelector('input[value="true"]');
+            const radioFalse = row.querySelector('input[value="false"]');
+            if(!radioTrue.checked && !radioFalse.checked) allAnswered = false;
+        });
+        if(!allAnswered) {
+            alert('Bạn chưa làm hết các câu hỏi!');
+            return;
         }
+        */
 
-        function toggleSection(id) {
-            const content = document.getElementById(`content-${id}`);
-            const chevron = document.getElementById(`chevron-${id}`);
+        rows.forEach(row => {
+            totalItems++;
+            const isTrue = row.getAttribute('data-correct') === 'true';
+            const radioTrue = row.querySelector('input[value="true"]');
+            const radioFalse = row.querySelector('input[value="false"]');
+            const feedback = row.querySelector('.feedback-icon');
             
-            const isHidden = content.classList.contains('hidden');
+            let userChoice = null;
+            if(radioTrue.checked) userChoice = true;
+            if(radioFalse.checked) userChoice = false;
 
-            if (isHidden) {
-                content.classList.remove('hidden');
-                chevron.classList.add('rotate-180');
-                if (!chartsInstance[id]) {
-                    drawChart(id);
-                }
+            // Disable inputs
+            radioTrue.disabled = true;
+            radioFalse.disabled = true;
+
+            // Check correctness
+            if(userChoice === null) {
+                row.classList.add('incorrect-choice');
+                feedback.innerHTML = `<span class="text-danger">✘ Chưa chọn (Đ/A: ${isTrue ? 'Đúng' : 'Sai'})</span>`;
+            } else if(userChoice === isTrue) {
+                row.classList.add('correct-choice');
+                feedback.innerHTML = `<span class="text-success">✔</span>`;
+                correctCount++;
             } else {
-                content.classList.add('hidden');
-                chevron.classList.remove('rotate-180');
+                row.classList.add('incorrect-choice');
+                feedback.innerHTML = `<span class="text-danger">✘ Sai (Đ/A: ${isTrue ? 'Đúng' : 'Sai'})</span>`;
             }
-        }
+        });
 
-        function drawChart(id) {
-            const item = surveyData.find(d => d.id === id);
-            const ctx = document.getElementById(`canvas-${id}`).getContext('2d');
-            
-            // Tính lại % để hiển thị trong tooltip
-            const total = item.data.reduce((a, b) => a + b, 0);
+        // Show result
+        const resultArea = document.getElementById('result-area');
+        const scoreText = document.getElementById('score-text');
+        const scorePercent = document.getElementById('score-percent');
+        const submitBtn = document.getElementById('submit-btn');
+        const resetBtn = document.getElementById('reset-btn');
 
-            chartsInstance[id] = new Chart(ctx, {
-                type: 'pie',
-                data: {
-                    labels: item.labels,
-                    datasets: [{
-                        data: item.data,
-                        backgroundColor: colorArray,
-                        borderWidth: 0,
-                        hoverOffset: 10
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                            titleColor: '#1f2937',
-                            bodyColor: '#4b5563',
-                            borderColor: '#e5e7eb',
-                            borderWidth: 1,
-                            padding: 12,
-                            callbacks: {
-                                label: function(context) {
-                                    let val = context.parsed;
-                                    let percent = Math.round((val / total) * 100);
-                                    return ` ${percent}% (${val} người)`;
-                                }
-                            }
-                        }
-                    },
-                    animation: {
-                        animateScale: true,
-                        animateRotate: true
-                    }
-                }
-            });
-        }
+        const score = (correctCount / totalItems) * 10;
+        
+        scoreText.innerText = `${correctCount}/${totalItems} ý đúng`;
+        scorePercent.innerText = `Điểm số: ${score.toFixed(2)} / 10`;
+        
+        resultArea.style.display = 'block';
+        submitBtn.style.display = 'none';
+        resetBtn.style.display = 'block';
 
-        function updateSummary() {
-            document.getElementById('total-questions').innerText = surveyData.length;
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    </script>
+    // Init
+    window.onload = renderQuiz;
+
+</script>
+
 </body>
 </html>
